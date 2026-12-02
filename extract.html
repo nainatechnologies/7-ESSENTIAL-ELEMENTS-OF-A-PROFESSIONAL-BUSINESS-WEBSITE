@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Video Frame Inspector</title>
+<style>
+  body {
+    margin: 0;
+    padding: 20px;
+    background: #111;
+    color: #fff;
+    font-family: sans-serif;
+  }
+  h1 { font-size: 20px; margin-bottom: 10px; }
+  .video-container {
+    margin-bottom: 20px;
+  }
+  video {
+    width: 100%;
+    max-width: 900px;
+    border: 2px solid #444;
+    border-radius: 8px;
+    display: block;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+    gap: 20px;
+  }
+  .card {
+    background: #222;
+    padding: 10px;
+    border-radius: 8px;
+  }
+  canvas {
+    width: 100%;
+    height: auto;
+    border-radius: 4px;
+    background: #000;
+  }
+  .label {
+    margin-top: 6px;
+    font-size: 13px;
+    color: #aaa;
+  }
+</style>
+</head>
+<body>
+  <h1>Reference Video Frames</h1>
+  <div class="video-container">
+    <video id="refVideo" src="reference_video.mp4" controls autoplay muted loop></video>
+  </div>
+  <div class="grid" id="framesGrid"></div>
+
+  <script>
+    const video = document.getElementById('refVideo');
+    const grid = document.getElementById('framesGrid');
+    const timestamps = [0.5, 1.0, 1.5, 2.0, 2.5, 3.0, 4.0, 5.0];
+
+    video.addEventListener('loadedmetadata', () => {
+      timestamps.forEach(ts => {
+        if (ts <= video.duration) {
+          const card = document.createElement('div');
+          card.className = 'card';
+          const canvas = document.createElement('canvas');
+          canvas.width = video.videoWidth || 1280;
+          canvas.height = video.videoHeight || 720;
+          const label = document.createElement('div');
+          label.className = 'label';
+          label.textContent = `Frame at ${ts}s (Duration: ${video.duration.toFixed(1)}s)`;
+          card.appendChild(canvas);
+          card.appendChild(label);
+          grid.appendChild(card);
+
+          // Render frame
+          const tempVideo = document.createElement('video');
+          tempVideo.src = 'reference_video.mp4';
+          tempVideo.muted = true;
+          tempVideo.currentTime = ts;
+          tempVideo.onseeked = () => {
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(tempVideo, 0, 0, canvas.width, canvas.height);
+          };
+        }
+      });
+    });
+  </script>
+</body>
+</html>
